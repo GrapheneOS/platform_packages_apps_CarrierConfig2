@@ -15,6 +15,7 @@ import com.google.carrier.CarrierId;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 
 import static java.util.Collections.emptyList;
 
@@ -197,7 +198,7 @@ public class Apns {
             if (apnType == ApnItem.ApnType.ALL) {
                 b.append('*');
             } else {
-                b.append(apnType.name().toLowerCase());
+                b.append(apnType.name().toLowerCase(Locale.ROOT));
             }
         }
         return b.toString();
