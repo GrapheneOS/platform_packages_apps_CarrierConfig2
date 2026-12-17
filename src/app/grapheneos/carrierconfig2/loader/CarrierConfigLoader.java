@@ -6,6 +6,7 @@ import android.content.SharedPreferences;
 import android.os.PersistableBundle;
 import android.service.carrier.CarrierIdentifier;
 import android.telephony.CarrierConfigManager;
+import android.telephony.CarrierConfigManager.Ims;
 import android.util.Log;
 
 import com.google.carrier.CarrierConfig;
@@ -79,6 +80,17 @@ public class CarrierConfigLoader {
             addVersionString(defaults, null, bundle);
         } else {
             return null;
+        }
+
+        // Motorola's Wi-Fi call receiver applies the same policy to normal and emergency calls.
+        if (filteringEnabled && bundle.getBoolean("moto_disable_5GSA_during_wfc_call")) {
+            int policy = Ims.NR_SA_DISABLE_POLICY_WFC_ESTABLISHED_WHEN_VONR_DISABLED;
+            if (!bundle.containsKey(Ims.KEY_NR_SA_DISABLE_POLICY_INT)) {
+                bundle.putInt(Ims.KEY_NR_SA_DISABLE_POLICY_INT, policy);
+            }
+            if (!bundle.containsKey(Ims.KEY_NR_SA_DISABLE_POLICY_FOR_EMERGENCY_INT)) {
+                bundle.putInt(Ims.KEY_NR_SA_DISABLE_POLICY_FOR_EMERGENCY_INT, policy);
+            }
         }
         return bundle;
     }
