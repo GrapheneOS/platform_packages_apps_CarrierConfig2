@@ -195,16 +195,18 @@ public class CarrierConfigLoader {
         b.append(defaults.protoCSettings.getVersion() % 1_000_000_000);
 
         try {
-            Instant ts = asInstant(cs.getLastUpdated());
-            if (main != defaults) {
+            Instant ts = cs.hasLastUpdated() ? asInstant(cs.getLastUpdated()) : null;
+            if (main != defaults && defaults.protoCSettings.hasLastUpdated()) {
                 Instant defaultsTs = asInstant(defaults.protoCSettings.getLastUpdated());
-                if (defaultsTs.isAfter(ts)) {
+                if (ts == null || defaultsTs.isAfter(ts)) {
                     ts = defaultsTs;
                 }
             }
-            String date = ts.atZone(ZoneOffset.UTC).toLocalDate().toString();
-            b.append('\n');
-            b.append(date);
+            if (ts != null) {
+                String date = ts.atZone(ZoneOffset.UTC).toLocalDate().toString();
+                b.append('\n');
+                b.append(date);
+            }
         } catch (DateTimeException|ArithmeticException e) {
             Log.e(TAG, "", e);
         }
